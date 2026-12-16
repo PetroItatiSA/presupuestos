@@ -205,7 +205,7 @@ async function entrar(auto){
   CL=D.cli.map(c=>({...c,k:norm(c.r+' '+c.c+' '+c.d)}));PR=D.prod.map(p=>({...p,k:norm(p.n+' '+p.c)}));PI=Object.fromEntries(D.prod.map(p=>[p.id,p]));
   draft=LS.get('pv_draft_'+D.pref,null)||blank();draft.lines.forEach(l=>{if(l.modo==='r'){l.modo='';delete l.rent}});show('nuevo');pintar();
 }
-const fgen=g=>{const d=new Date(g);return isNaN(d)?String(g||''):d.toLocaleDateString('es-AR')+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})};
+const fgen=g=>{const d=new Date(String(g||'').replace(' ','T'));return isNaN(d)?String(g||''):d.toLocaleDateString('es-AR')+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})};
 $('#lgo').onclick=()=>entrar(false);
 $('#lp').onkeydown=e=>{if(e.key==='Enter')entrar(false)};
 $('#salir').onclick=()=>{LS.del('pv_auth');location.reload()};
