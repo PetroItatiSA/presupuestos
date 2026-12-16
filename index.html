@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Presupuestos Lubricantes · Petro Itatí</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f5f9;--card:#fff;--ink:#11161f;--mute:#5b6576;--line:#dde2ea;--pri:#0a4fd6;--pri2:#e8efff;--ok:#0a7a45;--bad:#c4211b;--amb:#ffb400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+.hid{display:none!important}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pri);color:#fff;padding:14px 16px 16px}
+header .row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto}
+header h1{font-size:22px;font-weight:800}
+header small{display:block;opacity:.85;font-size:13px;margin-top:2px}
+header button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;padding:8px 12px;min-height:40px}
+nav{display:flex;max-width:640px;margin:10px auto 0;gap:6px}
+nav button{flex:1;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;min-height:44px;font-weight:600}
+nav button[aria-pressed=true]{background:#fff;color:var(--pri)}
+main{max-width:640px;margin:0 auto;padding:14px 12px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;font-weight:800;margin-bottom:10px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9cbcff;outline-offset:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--pri);color:#fff;font-weight:800;font-size:17px;text-decoration:none}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.wa{background:#128c4a}
+.btn:disabled{opacity:.45}
+.mute{color:var(--mute);font-size:14px}
+.err{color:var(--bad);font-weight:600;font-size:14px}
+</style>
+
+<header>
+  <div class="row">
+    <div><h1>Presupuestos Lubricantes</h1><small id="hsub">Petro Itatí S.A.</small></div>
+    <button id="salir" class="hid" type="button">Salir</button>
+  </div>
+  <nav id="tabs" class="hid">
+    <button type="button" data-t="nuevo" aria-pressed="true">Nuevo</button>
+    <button type="button" data-t="hist" aria-pressed="false">Historial</button>
+  </nav>
+</header>
+
+<main>
+<!-- ingreso -->
+<section id="login" class="card">
+  <h2>¿Quién sos?</h2>
+  <p class="mute" id="carga">Cargando datos…</p>
+  <label for="lv">Vendedor</label>
+  <select id="lv"><option value="">Elegí tu nombre</option></select>
+  <label for="lp">PIN</label>
+  <input id="lp" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4 números">
+  <label style="display:flex;gap:10px;align-items:center;font-weight:400;color:var(--ink)"><input id="lr" type="checkbox" style="width:22px;min-height:22px"> Recordarme en este celular</label>
+  <p id="lerr" class="err"></p>
+  <button id="lgo" class="btn" type="button">Entrar</button>
+</section>
+
+<style>
+.ac{position:relative}
+.ac ul{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto;background:#fff}
+.ac li button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;min-height:44px}
+.ac li:last-child button{border-bottom:0}
+.ac li small{display:block;color:var(--mute);font-size:13px}
+.sel{background:var(--pri2);border-radius:10px;padding:10px 12px;margin-top:8px}
+.sel b{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.line{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:#fbfcfe}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lhead b{font-size:15px}
+.x{background:none;border:0;color:var(--bad);font-weight:600;min-height:40px;padding:0 6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px;min-height:56px;text-align:left}
+.opt span{display:block;font-size:13px;color:var(--mute)}
+.opt b{font-size:16px}
+.opt[aria-pressed=true]{border-color:var(--pri);background:var(--pri2)}
+.opt:disabled{opacity:.5;text-decoration:line-through}
+.res{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:15px}
+.tag{font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px}
+.tag.ok{background:#e3f6ec;color:var(--ok)}.tag.bad{background:#fde8e7;color:var(--bad)}
+.tot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.tot .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.tot .in div{flex:1}.tot small{display:block;color:var(--mute);font-size:13px}.tot b{font-size:20px}
+.tot .btn{width:auto;padding:0 18px;flex:none}
+</style>
+<!-- nuevo -->
+<section id="nuevo" class="hid">
+  <div class="card">
+    <h2>Cliente</h2>
+    <div class="ac">
+      <label for="cq">Buscar entre tus clientes</label>
+      <input id="cq" type="search" autocomplete="off" placeholder="Nombre, código o CUIT">
+      <ul id="cl" class="hid"></ul>
+    </div>
+    <div id="csel" class="sel hid"></div>
+    <div id="cent" class="hid"><label for="ce">Domicilio de entrega</label><select id="ce"></select></div>
+    <div class="two">
+      <div><label for="cp">Condición de pago</label><input id="cp" placeholder="Ej.: Contado"></div>
+      <div><label for="cv">Validez (días)</label><input id="cv" inputmode="numeric" value="2"></div>
+    </div>
+    <label for="co">Observaciones</label>
+    <textarea id="co" rows="2" placeholder="Opcional"></textarea>
+  </div>
+  <div class="card">
+    <h2>Productos</h2>
+    <div id="lines"></div>
+    <button id="addl" class="btn sec" type="button" style="margin-top:12px">+ Agregar producto</button>
+  </div>
+  <p id="gerr" class="err"></p>
+</section>
+
+<style>
+.done{text-align:center}
+.done h2{font-size:22px;margin:4px 0 6px}
+.done .btn{margin-top:10px}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{border-bottom:1px solid var(--line);padding:12px 0}
+.hl li:last-child{border-bottom:0}
+.hl .t{display:flex;justify-content:space-between;gap:8px}
+.hl .btn{min-height:44px;font-size:15px;margin-top:8px}
+</style>
+<section id="fin" class="hid">
+  <div class="card done">
+    <p class="mute">Presupuesto listo</p>
+    <h2 id="fnum">—</h2>
+    <p id="fdet" class="mute"></p>
+    <button id="fdl" class="btn" type="button">Descargar PDF</button>
+    <button id="fsh" class="btn sec hid" type="button">Compartir PDF (WhatsApp, mail…)</button>
+    <a id="fwa" class="btn wa" target="_blank" rel="noopener">Enviar copia a gerencia</a>
+    <p class="mute" id="fwan"></p>
+    <button id="fnew" class="btn sec" type="button">Nuevo presupuesto</button>
+  </div>
+</section>
+
+<section id="hist" class="hid">
+  <div class="card">
+    <h2>Mis presupuestos</h2>
+    <input id="hq" type="search" placeholder="Buscar por cliente o número">
+    <p class="mute" style="margin:8px 0 0">Se guardan en este celular.</p>
+    <ul id="hl" class="hl"></ul>
+  </div>
+</section>
+
+<p id="msg" class="mute" style="text-align:center"></p>
+</main>
+
+<div id="tot" class="tot hid"><div class="in"><div><small>Total del presupuesto</small><b id="ttot">$ 0</b></div><button id="gen" class="btn" type="button">Generar PDF</button></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=x=>Math.round(x*100)/100;
+const f2=x=>'$ '+(+x).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f4=x=>'$ '+(+x).toLocaleString('es-AR',{minimumFractionDigits:4,maximumFractionDigits:4});
+const f0=x=>'$ '+Math.round(x).toLocaleString('es-AR');
+const pc=x=>x==null||!isFinite(x)?'—':(x*100).toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+const num=v=>{v=String(v??'').trim();if(!v)return 0;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return parseFloat(v)||0};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=s=>{const[a,m,d]=String(s||'').slice(0,10).split('-');return d?d+'/'+m+'/'+a:s};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const msg=t=>{$('#msg').textContent=t||''};
+
+let RAW=null,D=null,PIN='',draft=null,last=null,lastBlob=null;
+
+/* ---------- datos y PIN ---------- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function abrir(v,pin){
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(v.salt),iterations:v.it||150000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(v.iv)},key,b64(v.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function cargar(){
+  try{const r=await fetch('datos.json?t='+Date.now(),{cache:'no-store'});RAW=await r.json()}
+  catch(e){$('#carga').textContent='No se pudieron cargar los datos. Revisá la conexión y volvé a abrir.';return}
+  $('#carga').textContent='Elegí tu nombre e ingresá tu PIN.';
+  $('#lv').innerHTML='<option value="">Elegí tu nombre</option>'+RAW.v.map(v=>`<option value="${esc(v.pref)}">${esc(v.n)}</option>`).join('');
+  const a=LS.get('pv_auth',null);
+  if(a&&a.pref&&a.pin){$('#lv').value=a.pref;$('#lp').value=a.pin;$('#lr').checked=true;entrar(true)}
+}
+async function entrar(auto){
+  const pref=$('#lv').value,pin=$('#lp').value.trim();$('#lerr').textContent='';
+  if(!pref){$('#lerr').textContent='Elegí tu nombre.';return}
+  if(!pin){$('#lerr').textContent='Ingresá tu PIN.';return}
+  const v=RAW.v.find(x=>x.pref===pref);$('#lgo').disabled=true;$('#lgo').textContent='Verificando…';
+  try{D=await abrir(v,pin);PIN=pin}
+  catch(e){$('#lerr').textContent='PIN incorrecto.';$('#lgo').disabled=false;$('#lgo').textContent='Entrar';if(auto)LS.del('pv_auth');return}
+  $('#lgo').disabled=false;$('#lgo').textContent='Entrar';
+  if($('#lr').checked)LS.set('pv_auth',{pref,pin});else LS.del('pv_auth');
+  $('#lp').value='';
+  $('#hsub').textContent=D.vend+' · precios al '+fgen(D.gen);
+  $('#login').classList.add('hid');$('#tabs').classList.remove('hid');$('#salir').classList.remove('hid');
+  CL=D.cli.map(c=>({...c,k:norm(c.r+' '+c.c+' '+c.d)}));PR=D.prod.map(p=>({...p,k:norm(p.n+' '+p.c)}));PI=Object.fromEntries(D.prod.map(p=>[p.id,p]));
+  draft=LS.get('pv_draft_'+D.pref,null)||blank();show('nuevo');pintar();
+}
+const fgen=g=>{const d=new Date(g);return isNaN(d)?String(g||''):d.toLocaleDateString('es-AR')+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})};
+$('#lgo').onclick=()=>entrar(false);
+$('#lp').onkeydown=e=>{if(e.key==='Enter')entrar(false)};
+$('#salir').onclick=()=>{LS.del('pv_auth');location.reload()};
+
+/* ---------- navegación ---------- */
+function show(t){
+  for(const s of['nuevo','hist','fin'])$('#'+s).classList.toggle('hid',s!==t);
+  $('#tot').classList.toggle('hid',t!=='nuevo');
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t||(t==='fin'&&b.dataset.t==='nuevo'))));
+  if(t==='hist')hist();msg('');window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+/* ---------- cálculo ---------- */
+let CL=[],PR=[],PI={};
+const blank=()=>({cli:null,ent:'',pago:'',valid:'2',obs:'',lines:[{pid:'',cant:'',modo:'',rent:''}]});
+const keep=()=>D&&LS.set('pv_draft_'+D.pref,draft);
+const esFormosa=()=>{const d=String(draft.ent||draft.cli?.f||'');const ps=d.split(/,| - |\//).map(norm).filter(Boolean);return ps.length>0&&ps[ps.length-1]==='FORMOSA'};
+const tasas=()=>{const P=D.par,fsa=esFormosa();return{fsa,a:(fsa?P.iibbLF:P.iibbL)/100,b:(+P.idc||0)/100,c:(+P.comL||0)/100}};
+const MIN=()=>(+D.par.rentMin||15)/100;
+function calc(p,q,P){
+  const T=tasas(),tot=q*P,tIc=r2(q*(p.ic||0)),tNeto=r2((tot-tIc)/1.21),tIva=r2(tot-tIc-tNeto);
+  const mt=tNeto-q*p.k-r2(tNeto*T.a)-r2(tot*T.b)-r2(tot*T.c);
+  return{q,P,tot,tIc,tNeto,tIva,neto:q?tNeto/q:0,iva:q?tIva/q:0,pct:tNeto>0&&p.k>0?mt/tNeto:null};
+}
+function precioPara(p,q,r){
+  const T=tasas(),ic=p.ic||0,den=1-T.a-1.21*(T.b+T.c)-r;if(den<=0||!(p.k>0))return 0;
+  let P=Math.ceil(((p.k+(T.b+T.c)*ic)/den)*1.21+ic);
+  for(let i=0;i<20&&(calc(p,q||1,P).pct??0)<r-1e-9;i++)P++;return P;
+}
+function precioLinea(l){
+  const p=PI[l.pid];if(!p)return 0;const q=num(l.cant)||1;
+  if(l.modo==='r'){const r=num(l.rent);return r>0?precioPara(p,q,r/100):0}
+  const i=['4','5','6'].indexOf(l.modo);return i<0?0:p.l[i];
+}
+
+/* ---------- cliente ---------- */
+let acT=null;
+$('#cq').oninput=()=>{clearTimeout(acT);acT=setTimeout(()=>{
+  const q=norm($('#cq').value),ul=$('#cl');if(q.length<2){ul.classList.add('hid');return}
+  const ws=q.split(/\s+/),r=CL.filter(c=>ws.every(w=>c.k.includes(w))).slice(0,30);
+  ul.innerHTML=r.length?r.map(c=>`<li><button type="button" data-c="${esc(c.c)}">${esc(c.r)}<small>${esc(c.c)} · ${esc(c.d)}</small></button></li>`).join(''):'<li class="mute" style="padding:10px 12px">Sin resultados entre tus clientes.</li>';
+  ul.classList.remove('hid');
+},150)};
+$('#cl').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;const c=D.cli.find(x=>x.c===b.dataset.c);
+  draft.cli={c:c.c,r:c.r,d:c.d,s:c.s,f:c.f,e:c.e||[]};draft.ent=(c.e||[])[0]||'';if(!draft.pago)draft.pago=c.s||'';
+  $('#cq').value='';$('#cl').classList.add('hid');keep();pintarCli();pintarLineas()};
+function pintarCli(){
+  const c=draft.cli,s=$('#csel');
+  if(!c){s.classList.add('hid');$('#cent').classList.add('hid');return}
+  s.innerHTML=`<b>${esc(c.r)}</b><span class="mute">${esc(c.c)} · CUIT ${esc(c.d)}</span>`;s.classList.remove('hid');
+  const e=c.e||[];$('#cent').classList.toggle('hid',e.length<2);
+  $('#ce').innerHTML=e.map(x=>`<option${x===draft.ent?' selected':''}>${esc(x)}</option>`).join('');
+  $('#cp').value=draft.pago||'';$('#cv').value=draft.valid??'2';$('#co').value=draft.obs||'';
+}
+$('#ce').onchange=()=>{draft.ent=$('#ce').value;keep();pintarLineas()};
+for(const[id,k]of[['#cp','pago'],['#cv','valid'],['#co','obs']])$(id).oninput=()=>{draft[k]=$(id).value;keep()};
+
+/* ---------- productos ---------- */
+function lineaHTML(l,i){
+  const p=PI[l.pid];
+  let h=`<div class="line" data-i="${i}"><div class="lhead"><b>Producto ${i+1}</b>${draft.lines.length>1?`<button class="x" type="button" data-del="${i}">Quitar</button>`:''}</div>`;
+  if(!p){h+=`<div class="ac"><label for="pq${i}">Buscar lubricante</label><input id="pq${i}" data-pq="${i}" type="search" autocomplete="off" placeholder="Nombre o código"><ul id="pl${i}" class="hid"></ul></div></div>`;return h}
+  h+=`<div class="sel"><b>${esc(p.n)}</b><span class="mute">Código ${esc(p.c)}</span> <button class="x" type="button" data-chg="${i}" style="color:var(--pri)">Cambiar</button></div>`;
+  h+=`<label for="lc${i}">Cantidad (unidades)</label><input id="lc${i}" data-k="cant" data-i="${i}" inputmode="numeric" value="${esc(l.cant)}" placeholder="Ej.: 4">`;
+  const q=num(l.cant)||1;
+  h+=`<label>Precio</label><div class="opts">`+['4','5','6'].map((m,j)=>{const P=p.l[j];const ok=P>0&&(calc(p,q,P).pct??-1)>=MIN()-1e-9;
+    return`<button type="button" class="opt" data-m="${m}" data-i="${i}" aria-pressed="${l.modo===m}" ${ok?'':'disabled'}><span>Lista ${m}</span><b>${P>0?f0(P):'—'}</b></button>`}).join('')+
+    `<button type="button" class="opt" data-m="r" data-i="${i}" aria-pressed="${l.modo==='r'}"><span>Por rentabilidad</span><b>${l.modo==='r'&&l.rent?esc(l.rent)+' %':'Elegir %'}</b></button></div>`;
+  if(l.modo==='r')h+=`<label for="lr${i}">Rentabilidad deseada % (mínimo ${(MIN()*100).toLocaleString('es-AR')})</label><input id="lr${i}" data-k="rent" data-i="${i}" inputmode="decimal" value="${esc(l.rent)}" placeholder="Ej.: 20">`;
+  h+=`<div class="res" id="lres${i}"></div></div>`;return h;
+}
+function resLinea(i){
+  const l=draft.lines[i],p=PI[l.pid],el=$('#lres'+i);if(!el||!p)return;
+  const q=num(l.cant),P=precioLinea(l);
+  if(!l.modo){el.innerHTML='<span class="mute">Elegí una lista o una rentabilidad.</span>';return}
+  if(l.modo==='r'&&num(l.rent)<MIN()*100-1e-9){el.innerHTML=`<span class="err">La rentabilidad mínima es ${(MIN()*100).toLocaleString('es-AR')} %.</span>`;return}
+  if(!P){el.innerHTML='<span class="err">Sin precio disponible. Consultá a gerencia.</span>';return}
+  const c=calc(p,q||1,P),ok=c.pct!=null&&c.pct>=MIN()-1e-9;
+  el.innerHTML=`<div><span class="mute">Precio unitario final</span><br><b>${f0(P)}</b>${q?` · total <b>${f0(q*P)}</b>`:''}</div><span class="tag ${ok?'ok':'bad'}">${ok?'Rent. '+pc(c.pct):'No permitido'}</span>`;
+}
+function pintarLineas(){$('#lines').innerHTML=draft.lines.map(lineaHTML).join('');draft.lines.forEach((l,i)=>resLinea(i));total()}
+function total(){let t=0;for(const l of draft.lines){const P=precioLinea(l);t+=num(l.cant)*P}$('#ttot').textContent=f0(t)}
+function pintar(){pintarCli();pintarLineas()}
+$('#lines').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.pq!=null){const i=+t.dataset.pq,q=norm(t.value),ul=$('#pl'+i);if(q.length<2){ul.classList.add('hid');return}
+    const ws=q.split(/\s+/),r=PR.filter(p=>ws.every(w=>p.k.includes(w))).slice(0,30);
+    ul.innerHTML=r.length?r.map(p=>`<li><button type="button" data-p="${p.id}" data-i="${i}">${esc(p.n)}<small>${esc(p.c)}</small></button></li>`).join(''):'<li class="mute" style="padding:10px 12px">Sin resultados.</li>';ul.classList.remove('hid');return}
+  const i=+t.dataset.i,k=t.dataset.k;if(!k)return;draft.lines[i][k]=t.value;keep();
+  if(k==='cant'){const l=draft.lines[i],p=PI[l.pid],q=num(t.value)||1;
+    document.querySelectorAll(`.opt[data-i="${i}"]`).forEach(b=>{const j=['4','5','6'].indexOf(b.dataset.m);if(j<0)return;const P=p.l[j];b.disabled=!(P>0&&(calc(p,q,P).pct??-1)>=MIN()-1e-9)});}
+  if(k==='rent'){const b=document.querySelector(`.opt[data-i="${i}"][data-m="r"] b`);if(b)b.textContent=t.value?t.value+' %':'Elegir %'}
+  resLinea(i);total();
+});
+$('#lines').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p){const i=+b.dataset.i;Object.assign(draft.lines[i],{pid:+b.dataset.p,modo:'',rent:''});keep();pintarLineas();$('#lc'+i)?.focus();return}
+  if(b.dataset.del!=null){draft.lines.splice(+b.dataset.del,1);keep();pintarLineas();return}
+  if(b.dataset.chg!=null){draft.lines[+b.dataset.chg]={pid:'',cant:'',modo:'',rent:''};keep();pintarLineas();return}
+  if(b.dataset.m){const i=+b.dataset.i;draft.lines[i].modo=b.dataset.m;keep();pintarLineas();if(b.dataset.m==='r')$('#lr'+i)?.focus()}
+});
+$('#addl').onclick=()=>{draft.lines.push({pid:'',cant:'',modo:'',rent:''});keep();pintarLineas()};
+
+/* ---------- generar ---------- */
+$('#gen').onclick=async()=>{
+  const E=s=>{$('#gerr').textContent=s;$('#gerr').scrollIntoView({behavior:'smooth',block:'center'})};$('#gerr').textContent='';
+  if(!draft.cli)return E('Elegí un cliente.');
+  const ls=draft.lines.filter(l=>l.pid);if(!ls.length)return E('Agregá al menos un producto.');
+  const out=[];
+  for(const l of ls){const p=PI[l.pid],q=num(l.cant),P=precioLinea(l);
+    if(!(q>0))return E('Falta la cantidad de '+p.n+'.');
+    if(!l.modo)return E('Elegí el precio de '+p.n+'.');
+    if(!P)return E('Sin precio para '+p.n+'.');
+    const c=calc(p,q,P);if(c.pct==null||c.pct<MIN()-1e-9)return E(p.n+': la rentabilidad no llega al mínimo. No se puede cotizar.');
+    out.push({id:p.id,cod:p.c,nombre:p.n,cant:q,precio:P,lista:l.modo==='r'?'':l.modo,neto:c.neto,iva:c.iva,ic:p.ic||0,t:{neto:c.tNeto,iva:c.tIva,ic:c.tIc,total:c.tot},h:p.h,hn:p.hn});
+  }
+  const n=(LS.get('pv_n_'+D.pref,0)||0)+1;
+  const Q={numero:D.pref+'-'+String(n).padStart(4,'0'),fecha:today(),vendedor:D.vend,cliente:{cod:draft.cli.c,razon:draft.cli.r,cuit:draft.cli.d},entrega:draft.ent||'',pago:draft.pago||'',validez:num(draft.valid)||0,obs:draft.obs||'',lineas:out,total:out.reduce((a,l)=>a+l.t.total,0)};
+  $('#gen').disabled=true;$('#gen').textContent='Armando…';
+  try{
+    const blob=await armarPDF(Q);
+    LS.set('pv_n_'+D.pref,n);const H=LS.get('pv_hist_'+D.pref,[]);H.unshift(Q);LS.set('pv_hist_'+D.pref,H);
+    draft=blank();keep();last=Q;lastBlob=blob;fin(Q);bajar(blob,Q);
+  }catch(e){E('No se pudo armar el PDF: '+(e.message||e))}
+  $('#gen').disabled=false;$('#gen').textContent='Generar PDF';
+};
+const nombreArch=Q=>('Presupuesto '+Q.numero+' '+Q.cliente.razon).replace(/[^\p{L}\d .\-_]/gu,'').replace(/\s+/g,' ').trim()+'.pdf';
+function bajar(blob,Q){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nombreArch(Q);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function textoWA(Q){return`Presupuesto ${Q.numero} - ${fdate(Q.fecha)}\nVendedor: ${Q.vendedor}\nCliente: ${Q.cliente.razon} (${Q.cliente.cod}) CUIT ${Q.cliente.cuit}\n`+Q.lineas.map(l=>`• ${l.nombre}: ${l.cant} u x ${f0(l.precio)}${l.lista?' (Lista '+l.lista+')':''}`).join('\n')+`\nTOTAL: ${f0(Q.total)}`+(Q.pago?`\nPago: ${Q.pago}`:'')}
+function fin(Q){
+  $('#fnum').textContent='N° '+Q.numero;$('#fdet').textContent=Q.cliente.razon+' · '+f0(Q.total);
+  const wa=D.wa||'';$('#fwa').href='https://wa.me/'+encodeURIComponent(wa)+'?text='+encodeURIComponent(textoWA(Q));$('#fwan').textContent='Abre WhatsApp con el resumen; podés adjuntar el PDF en el mismo chat.';
+  const f=new File([lastBlob],nombreArch(Q),{type:'application/pdf'});
+  $('#fsh').classList.toggle('hid',!(navigator.canShare&&navigator.canShare({files:[f]})));
+  show('fin');
+}
+$('#fdl').onclick=()=>lastBlob&&bajar(lastBlob,last);
+$('#fsh').onclick=async()=>{try{await navigator.share({files:[new File([lastBlob],nombreArch(last),{type:'application/pdf'})],title:'Presupuesto '+last.numero})}catch(e){}};
+$('#fnew').onclick=()=>{pintar();show('nuevo')};
+
+/* ---------- historial ---------- */
+function hist(){
+  const H=LS.get('pv_hist_'+D.pref,[]),q=norm($('#hq').value);
+  const L=H.filter(x=>!q||norm(x.numero+' '+x.cliente.razon+' '+x.cliente.cod).includes(q));
+  $('#hl').innerHTML=L.length?L.map(x=>`<li><div class="t"><b>${esc(x.numero)}</b><span class="mute">${esc(fdate(x.fecha))}</span></div><div>${esc(x.cliente.razon)}</div><div class="mute">${esc(x.lineas.map(l=>l.nombre).join(', '))}</div><div class="t"><span class="mute">${x.lineas.length} producto${x.lineas.length>1?'s':''}</span><b>${f0(x.total)}</b></div><button class="btn sec" type="button" data-n="${esc(x.numero)}">Descargar presupuesto</button></li>`).join(''):'<li class="mute">Todavía no hay presupuestos en este celular.</li>';
+}
+$('#hq').oninput=hist;
+$('#hl').onclick=async e=>{const b=e.target.closest('button[data-n]');if(!b)return;const Q=LS.get('pv_hist_'+D.pref,[]).find(x=>x.numero===b.dataset.n);if(!Q)return;
+  b.disabled=true;b.textContent='Armando…';try{bajar(await armarPDF(Q),Q)}catch(err){msg('No se pudo armar el PDF.')}b.disabled=false;b.textContent='Descargar presupuesto'};
+
+/* ---------- PDF ---------- */
+const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('sin conexión'));document.head.appendChild(s)});
+let LOGO=null;
+async function logo(){if(LOGO)return LOGO;const b=await(await fetch('logo.jpg')).blob();LOGO=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});return LOGO}
+const FOOT=272;
+function pie(d){const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setDrawColor(150);d.setLineWidth(0.2);d.line(15,FOOT,195,FOOT);
+  d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(8);d.text('PETRO ITATÍ S.A. · RUTA NACIONAL 12 Y ACCESO A ITATÍ · CORRIENTES',15,FOOT+5);
+  d.setFont('helvetica','normal');d.text('WhatsApp: 3794734720   ·   Tel.: 0379-4231244/45   ·   administracion@petroitatisa.com.ar',15,FOOT+9.5);
+  d.setTextColor(120);d.text('Página '+i+' de '+n,195,FOOT+9.5,{align:'right'});d.setTextColor(0)}}
+async function armarPDF(P){
+  if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const W=210,C=W/2;let y;
+  d.addImage(await logo(),'JPEG',0,0,W,50);
+  d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(18);d.text('PRESUPUESTO N° '+P.numero,118,23,{align:'center'});
+  d.setFont('helvetica','normal');d.setFontSize(10);d.text('Fecha: '+fdate(P.fecha)+(P.validez?'   ·   Validez: '+P.validez+' días':''),118,31,{align:'center'});
+  d.setTextColor(0);y=64;
+  const kv=[['Cliente',P.cliente.razon+' ('+P.cliente.cod+')'],['CUIT',P.cliente.cuit],['Condición de pago',P.pago||'—'],['Vendedor',P.vendedor||'—']];
+  d.setFillColor(238,238,234);d.rect(15,y-5,W-30,kv.length*6+4,'F');d.setFontSize(10);
+  kv.forEach(([a,b],i)=>{d.setFont('helvetica','bold');d.text(a+':',C-2,y+i*6,{align:'right'});d.setFont('helvetica','normal');d.text(String(b),C+2,y+i*6)});y+=kv.length*6+8;
+  const cols=[15,62,104,146,195],cx=i=>(cols[i]+cols[i+1])/2;
+  for(const l of P.lineas){
+    if(y>FOOT-50){d.addPage();y=20}
+    d.setFont('helvetica','bold');d.setFontSize(11);d.text(l.nombre+' — '+l.cant.toLocaleString('es-AR')+' unidades',C,y,{align:'center'});y+=6;
+    d.setFontSize(9);d.setFillColor(20,20,20);d.setTextColor(255);d.rect(15,y-4,W-30,6,'F');
+    ['Concepto','Precio unitario $','Cantidad','Importe'].forEach((h,i)=>d.text(h,cx(i),y,{align:'center'}));d.setTextColor(0);y+=6;
+    d.setFont('helvetica','normal');
+    const rows=[['Neto',f4(l.neto),f2(l.t.neto)],['IVA 21%',f4(l.iva),f2(l.t.iva)]];
+    if(l.ic)rows.push(['Impuestos internos',f4(l.ic),f2(l.t.ic)]);
+    for(const r of rows){d.text(r[0],cx(0),y,{align:'center'});d.text(r[1],cx(1),y,{align:'center'});d.text(l.cant.toLocaleString('es-AR'),cx(2),y,{align:'center'});d.text(r[2],cx(3),y,{align:'center'});d.setDrawColor(200);d.line(15,y+2,W-15,y+2);y+=6}
+    d.setFont('helvetica','bold');d.text('Total',cx(0),y,{align:'center'});d.text(f2(l.precio),cx(1),y,{align:'center'});d.text(l.cant.toLocaleString('es-AR'),cx(2),y,{align:'center'});d.text(f0(l.t.total),cx(3),y,{align:'center'});d.setDrawColor(0);d.line(15,y+2,W-15,y+2);y+=11;
+  }
+  d.setFontSize(13);d.text('TOTAL DEL PRESUPUESTO: '+f0(P.total),C,y,{align:'center'});y+=7;
+  d.setFont('helvetica','normal');d.setFontSize(9);d.text('Precios finales con IVA incluido.',C,y,{align:'center'});y+=8;
+  if(P.obs){d.setFontSize(10);const t=d.splitTextToSize('Observaciones: '+P.obs,W-40);d.text(t,C,y,{align:'center'});y+=t.length*5+4}
+  const hojas=[...new Map(P.lineas.filter(l=>l.h).map(l=>[l.h,l])).values()];
+  if(hojas.length){d.setFontSize(9);const t=d.splitTextToSize('Se adjunta hoja técnica de: '+hojas.map(h=>h.nombre).join(', '),W-40);d.text(t,C,y,{align:'center'});y+=t.length*4.5+4}
+  const LEY=['De no cumplirse con las opciones de pago antes mencionadas, se actualizarán las facturas mediante nota de débito a la fecha real de pago:','Opción 1) Con un cargo del 5,0 % mensual + IVA.','Opción 2) Si el incremento de precio de reposición fuera mayor a la opción 1, se actualizará al precio vigente el día de pago.','La nota de débito corresponderá al que mayor resulte.'];
+  d.setFont('helvetica','normal');d.setFontSize(7.5);
+  const BW=100,ll=LEY.map(t=>d.splitTextToSize(t,BW-6));const lh=ll.reduce((a,t)=>a+t.length*3.3,0)+9;
+  if(y+lh>FOOT-4){d.addPage();y=20}
+  d.setDrawColor(0);d.setLineWidth(0.3);d.rect(15,y-2,BW,lh);
+  d.setFont('helvetica','bold');d.setFontSize(7.8);d.text('CONDICIONES DE AJUSTE POR PAGO FUERA DE TÉRMINO',18,y+2.5);y+=7;
+  d.setFont('helvetica','normal');d.setFontSize(7.5);for(const t of ll){d.text(t,18,y);y+=t.length*3.3}
+  pie(d);
+  let bytes=d.output('arraybuffer');
+  if(hojas.length){
+    if(!window.PDFLib)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
+    const out=await PDFLib.PDFDocument.load(bytes);
+    for(const h of hojas){try{const b=await(await fetch('fichas/'+encodeURIComponent(h.h))).arrayBuffer();const src=await PDFLib.PDFDocument.load(b,{ignoreEncryption:true});
+      (await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p))}catch(e){msg('No se pudo adjuntar la hoja técnica de '+h.nombre)}}
+    bytes=await out.save();
+  }
+  return new Blob([bytes],{type:'application/pdf'});
+}
+
+cargar();
+}
+</script>
+</body>
+</html>
