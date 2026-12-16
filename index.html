@@ -91,7 +91,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
 .tot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.06)}
 .tot .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .tot .in div{flex:1}.tot small{display:block;color:var(--mute);font-size:13px}.tot b{font-size:20px}
-.tot .btn{width:auto;padding:0 18px;flex:none}
+.tot .btn{width:auto;padding:0 16px;flex:none}
 </style>
 <!-- nuevo -->
 <section id="nuevo" class="hid">
@@ -105,7 +105,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
     <div id="csel" class="sel hid"></div>
     <div id="cent" class="hid"><label for="ce">Domicilio de entrega</label><select id="ce"></select></div>
     <div class="two">
-      <div><label for="cp">Condición de pago</label><input id="cp" placeholder="Ej.: Contado"></div>
+      <div><label for="cp">Condición de pago</label><select id="cp"></select></div>
       <div><label for="cv">Validez (días)</label><input id="cv" inputmode="numeric" value="2"></div>
     </div>
     <label for="co">Observaciones</label>
@@ -154,7 +154,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
 <p id="msg" class="mute" style="text-align:center"></p>
 </main>
 
-<div id="tot" class="tot hid"><div class="in"><div><small>Total del presupuesto</small><b id="ttot">$ 0</b></div><button id="gen" class="btn" type="button">Generar PDF</button></div></div>
+<div id="tot" class="tot hid"><div class="in"><div><small>Total del presupuesto</small><b id="ttot">$ 0</b></div><button id="clr" class="btn sec" type="button">Limpiar</button><button id="gen" class="btn" type="button">Generar PDF</button></div></div>
 
 <script>
 {
@@ -244,7 +244,7 @@ $('#cq').oninput=()=>{clearTimeout(acT);acT=setTimeout(()=>{
   ul.classList.remove('hid');
 },150)};
 $('#cl').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;const c=D.cli.find(x=>x.c===b.dataset.c);
-  draft.cli={c:c.c,r:c.r,d:c.d,s:c.s,f:c.f,e:c.e||[]};draft.ent=(c.e||[])[0]||'';if(!draft.pago)draft.pago=c.s||'';
+  draft.cli={c:c.c,r:c.r,d:c.d,s:c.s,f:c.f,e:c.e||[]};draft.ent=(c.e||[])[0]||'';draft.pago=c.s||'';
   $('#cq').value='';$('#cl').classList.add('hid');keep();pintarCli();pintarLineas()};
 function pintarCli(){
   const c=draft.cli,s=$('#csel');
@@ -252,10 +252,11 @@ function pintarCli(){
   s.innerHTML=`<b>${esc(c.r)}</b><span class="mute">${esc(c.c)} · CUIT ${esc(c.d)}</span>`;s.classList.remove('hid');
   const e=c.e||[];$('#cent').classList.toggle('hid',e.length<2);
   $('#ce').innerHTML=e.map(x=>`<option${x===draft.ent?' selected':''}>${esc(x)}</option>`).join('');
-  $('#cp').value=draft.pago||'';$('#cv').value=draft.valid??'2';$('#co').value=draft.obs||'';
+  const C=D.conds||[];if(!C.includes(draft.pago))draft.pago=C.includes(c.s)?c.s:(C[0]||'');
+  $('#cp').innerHTML=C.map(x=>`<option${x===draft.pago?' selected':''}>${esc(x)}</option>`).join('');$('#cv').value=draft.valid??'2';$('#co').value=draft.obs||'';
 }
 $('#ce').onchange=()=>{draft.ent=$('#ce').value;keep();pintarLineas()};
-for(const[id,k]of[['#cp','pago'],['#cv','valid'],['#co','obs']])$(id).oninput=()=>{draft[k]=$(id).value;keep()};
+for(const[id,k]of[['#cp','pago'],['#cv','valid'],['#co','obs']])$(id).oninput=$(id).onchange=()=>{draft[k]=$(id).value;keep()};
 
 /* ---------- productos ---------- */
 function lineaHTML(l,i){
@@ -297,6 +298,7 @@ $('#lines').addEventListener('click',e=>{
   if(b.dataset.chg!=null){draft.lines[+b.dataset.chg]={pid:'',cant:'',modo:'',precio:''};keep();pintarLineas();return}
   if(b.dataset.m){const i=+b.dataset.i;draft.lines[i].modo=b.dataset.m;keep();pintarLineas();if(b.dataset.m==='p')$('#lr'+i)?.focus()}
 });
+$('#clr').onclick=()=>{if(!confirm('¿Borrar el cliente y los productos cargados para empezar de nuevo?'))return;draft=blank();keep();$('#cq').value='';$('#cl').classList.add('hid');$('#gerr').textContent='';$('#cp').innerHTML='';$('#cv').value='2';$('#co').value='';pintar();window.scrollTo(0,0)};
 $('#addl').onclick=()=>{draft.lines.push({pid:'',cant:'',modo:'',precio:''});keep();pintarLineas()};
 
 /* ---------- generar ---------- */
