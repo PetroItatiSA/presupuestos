@@ -203,7 +203,7 @@ async function entrar(auto){
   $('#hsub').textContent=D.vend+' · precios al '+fgen(D.gen);
   $('#login').classList.add('hid');$('#tabs').classList.remove('hid');$('#salir').classList.remove('hid');
   CL=D.cli.map(c=>({...c,k:norm(c.r+' '+c.c+' '+c.d)}));PR=D.prod.map(p=>({...p,k:norm(p.n+' '+p.c)}));PI=Object.fromEntries(D.prod.map(p=>[p.id,p]));
-  draft=LS.get('pv_draft_'+D.pref,null)||blank();show('nuevo');pintar();
+  draft=LS.get('pv_draft_'+D.pref,null)||blank();draft.lines.forEach(l=>{if(l.modo==='r'){l.modo='';delete l.rent}});show('nuevo');pintar();
 }
 const fgen=g=>{const d=new Date(g);return isNaN(d)?String(g||''):d.toLocaleDateString('es-AR')+' '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})};
 $('#lgo').onclick=()=>entrar(false);
@@ -221,24 +221,17 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.datase
 
 /* ---------- cálculo ---------- */
 let CL=[],PR=[],PI={};
-const blank=()=>({cli:null,ent:'',pago:'',valid:'2',obs:'',lines:[{pid:'',cant:'',modo:'',rent:''}]});
+const blank=()=>({cli:null,ent:'',pago:'',valid:'2',obs:'',lines:[{pid:'',cant:'',modo:'',precio:''}]});
 const keep=()=>D&&LS.set('pv_draft_'+D.pref,draft);
-const esFormosa=()=>{const d=String(draft.ent||draft.cli?.f||'');const ps=d.split(/,| - |\//).map(norm).filter(Boolean);return ps.length>0&&ps[ps.length-1]==='FORMOSA'};
-const tasas=()=>{const P=D.par,fsa=esFormosa();return{fsa,a:(fsa?P.iibbLF:P.iibbL)/100,b:(+P.idc||0)/100,c:(+P.comL||0)/100}};
-const MIN=()=>(+D.par.rentMin||15)/100;
+const DESC=()=>(+D.par.descMax||5)/100;
+const minimo=p=>Math.ceil((p.l[0]||0)*(1-DESC()));
 function calc(p,q,P){
-  const T=tasas(),tot=q*P,tIc=r2(q*(p.ic||0)),tNeto=r2((tot-tIc)/1.21),tIva=r2(tot-tIc-tNeto);
-  const mt=tNeto-q*p.k-r2(tNeto*T.a)-r2(tot*T.b)-r2(tot*T.c);
-  return{q,P,tot,tIc,tNeto,tIva,neto:q?tNeto/q:0,iva:q?tIva/q:0,pct:tNeto>0&&p.k>0?mt/tNeto:null};
-}
-function precioPara(p,q,r){
-  const T=tasas(),ic=p.ic||0,den=1-T.a-1.21*(T.b+T.c)-r;if(den<=0||!(p.k>0))return 0;
-  let P=Math.ceil(((p.k+(T.b+T.c)*ic)/den)*1.21+ic);
-  for(let i=0;i<20&&(calc(p,q||1,P).pct??0)<r-1e-9;i++)P++;return P;
+  const tot=q*P,tIc=r2(q*(p.ic||0)),tNeto=r2((tot-tIc)/1.21),tIva=r2(tot-tIc-tNeto);
+  return{q,P,tot,tIc,tNeto,tIva,neto:q?tNeto/q:0,iva:q?tIva/q:0};
 }
 function precioLinea(l){
-  const p=PI[l.pid];if(!p)return 0;const q=num(l.cant)||1;
-  if(l.modo==='r'){const r=num(l.rent);return r>0?precioPara(p,q,r/100):0}
+  const p=PI[l.pid];if(!p)return 0;
+  if(l.modo==='p')return Math.round(num(l.precio));
   const i=['4','5','6'].indexOf(l.modo);return i<0?0:p.l[i];
 }
 
@@ -271,21 +264,19 @@ function lineaHTML(l,i){
   if(!p){h+=`<div class="ac"><label for="pq${i}">Buscar lubricante</label><input id="pq${i}" data-pq="${i}" type="search" autocomplete="off" placeholder="Nombre o código"><ul id="pl${i}" class="hid"></ul></div></div>`;return h}
   h+=`<div class="sel"><b>${esc(p.n)}</b><span class="mute">Código ${esc(p.c)}</span> <button class="x" type="button" data-chg="${i}" style="color:var(--pri)">Cambiar</button></div>`;
   h+=`<label for="lc${i}">Cantidad (unidades)</label><input id="lc${i}" data-k="cant" data-i="${i}" inputmode="numeric" value="${esc(l.cant)}" placeholder="Ej.: 4">`;
-  const q=num(l.cant)||1;
-  h+=`<label>Precio</label><div class="opts">`+['4','5','6'].map((m,j)=>{const P=p.l[j];const ok=P>0&&(calc(p,q,P).pct??-1)>=MIN()-1e-9;
-    return`<button type="button" class="opt" data-m="${m}" data-i="${i}" aria-pressed="${l.modo===m}" ${ok?'':'disabled'}><span>Lista ${m}</span><b>${P>0?f0(P):'—'}</b></button>`}).join('')+
-    `<button type="button" class="opt" data-m="r" data-i="${i}" aria-pressed="${l.modo==='r'}"><span>Por rentabilidad</span><b>${l.modo==='r'&&l.rent?esc(l.rent)+' %':'Elegir %'}</b></button></div>`;
-  if(l.modo==='r')h+=`<label for="lr${i}">Rentabilidad deseada % (mínimo ${(MIN()*100).toLocaleString('es-AR')})</label><input id="lr${i}" data-k="rent" data-i="${i}" inputmode="decimal" value="${esc(l.rent)}" placeholder="Ej.: 20">`;
+  h+=`<label>Precio</label><div class="opts">`+['4','5','6'].map((m,j)=>{const P=p.l[j];
+    return`<button type="button" class="opt" data-m="${m}" data-i="${i}" aria-pressed="${l.modo===m}" ${P>0?'':'disabled'}><span>Lista ${m}</span><b>${P>0?f0(P):'—'}</b></button>`}).join('')+
+    `<button type="button" class="opt" data-m="p" data-i="${i}" aria-pressed="${l.modo==='p'}"><span>Otro precio</span><b>${l.modo==='p'&&l.precio?f0(num(l.precio)):'Escribir'}</b></button></div>`;
+  if(l.modo==='p')h+=`<label for="lr${i}">Precio unitario final con IVA (mínimo ${f0(minimo(p))})</label><input id="lr${i}" data-k="precio" data-i="${i}" inputmode="numeric" value="${esc(l.precio)}" placeholder="${esc(String(p.l[0]||''))}">`;
   h+=`<div class="res" id="lres${i}"></div></div>`;return h;
 }
 function resLinea(i){
   const l=draft.lines[i],p=PI[l.pid],el=$('#lres'+i);if(!el||!p)return;
   const q=num(l.cant),P=precioLinea(l);
-  if(!l.modo){el.innerHTML='<span class="mute">Elegí una lista o una rentabilidad.</span>';return}
-  if(l.modo==='r'&&num(l.rent)<MIN()*100-1e-9){el.innerHTML=`<span class="err">La rentabilidad mínima es ${(MIN()*100).toLocaleString('es-AR')} %.</span>`;return}
-  if(!P){el.innerHTML='<span class="err">Sin precio disponible. Consultá a gerencia.</span>';return}
-  const c=calc(p,q||1,P),ok=c.pct!=null&&c.pct>=MIN()-1e-9;
-  el.innerHTML=`<div><span class="mute">Precio unitario final</span><br><b>${f0(P)}</b>${q?` · total <b>${f0(q*P)}</b>`:''}</div><span class="tag ${ok?'ok':'bad'}">${ok?'Rent. '+pc(c.pct):'No permitido'}</span>`;
+  if(!l.modo){el.innerHTML='<span class="mute">Elegí una lista o escribí otro precio.</span>';return}
+  if(!P){el.innerHTML=l.modo==='p'?'<span class="mute">Escribí el precio.</span>':'<span class="err">Sin precio disponible. Consultá a gerencia.</span>';return}
+  if(P<minimo(p)){el.innerHTML=`<span class="err">No permitido: el precio mínimo es ${f0(minimo(p))} (${(DESC()*100).toLocaleString('es-AR')} % menos que la Lista 4).</span>`;return}
+  el.innerHTML=`<div><span class="mute">Precio unitario final</span><br><b>${f0(P)}</b>${q?` · total <b>${f0(q*P)}</b>`:''}</div>`;
 }
 function pintarLineas(){$('#lines').innerHTML=draft.lines.map(lineaHTML).join('');draft.lines.forEach((l,i)=>resLinea(i));total()}
 function total(){let t=0;for(const l of draft.lines){const P=precioLinea(l);t+=num(l.cant)*P}$('#ttot').textContent=f0(t)}
@@ -296,19 +287,17 @@ $('#lines').addEventListener('input',e=>{
     const ws=q.split(/\s+/),r=PR.filter(p=>ws.every(w=>p.k.includes(w))).slice(0,30);
     ul.innerHTML=r.length?r.map(p=>`<li><button type="button" data-p="${p.id}" data-i="${i}">${esc(p.n)}<small>${esc(p.c)}</small></button></li>`).join(''):'<li class="mute" style="padding:10px 12px">Sin resultados.</li>';ul.classList.remove('hid');return}
   const i=+t.dataset.i,k=t.dataset.k;if(!k)return;draft.lines[i][k]=t.value;keep();
-  if(k==='cant'){const l=draft.lines[i],p=PI[l.pid],q=num(t.value)||1;
-    document.querySelectorAll(`.opt[data-i="${i}"]`).forEach(b=>{const j=['4','5','6'].indexOf(b.dataset.m);if(j<0)return;const P=p.l[j];b.disabled=!(P>0&&(calc(p,q,P).pct??-1)>=MIN()-1e-9)});}
-  if(k==='rent'){const b=document.querySelector(`.opt[data-i="${i}"][data-m="r"] b`);if(b)b.textContent=t.value?t.value+' %':'Elegir %'}
+  if(k==='precio'){const b=document.querySelector(`.opt[data-i="${i}"][data-m="p"] b`);if(b)b.textContent=t.value?f0(num(t.value)):'Escribir'}
   resLinea(i);total();
 });
 $('#lines').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.p){const i=+b.dataset.i;Object.assign(draft.lines[i],{pid:+b.dataset.p,modo:'',rent:''});keep();pintarLineas();$('#lc'+i)?.focus();return}
+  if(b.dataset.p){const i=+b.dataset.i;Object.assign(draft.lines[i],{pid:+b.dataset.p,modo:'',precio:''});keep();pintarLineas();$('#lc'+i)?.focus();return}
   if(b.dataset.del!=null){draft.lines.splice(+b.dataset.del,1);keep();pintarLineas();return}
-  if(b.dataset.chg!=null){draft.lines[+b.dataset.chg]={pid:'',cant:'',modo:'',rent:''};keep();pintarLineas();return}
-  if(b.dataset.m){const i=+b.dataset.i;draft.lines[i].modo=b.dataset.m;keep();pintarLineas();if(b.dataset.m==='r')$('#lr'+i)?.focus()}
+  if(b.dataset.chg!=null){draft.lines[+b.dataset.chg]={pid:'',cant:'',modo:'',precio:''};keep();pintarLineas();return}
+  if(b.dataset.m){const i=+b.dataset.i;draft.lines[i].modo=b.dataset.m;keep();pintarLineas();if(b.dataset.m==='p')$('#lr'+i)?.focus()}
 });
-$('#addl').onclick=()=>{draft.lines.push({pid:'',cant:'',modo:'',rent:''});keep();pintarLineas()};
+$('#addl').onclick=()=>{draft.lines.push({pid:'',cant:'',modo:'',precio:''});keep();pintarLineas()};
 
 /* ---------- generar ---------- */
 $('#gen').onclick=async()=>{
@@ -320,8 +309,9 @@ $('#gen').onclick=async()=>{
     if(!(q>0))return E('Falta la cantidad de '+p.n+'.');
     if(!l.modo)return E('Elegí el precio de '+p.n+'.');
     if(!P)return E('Sin precio para '+p.n+'.');
-    const c=calc(p,q,P);if(c.pct==null||c.pct<MIN()-1e-9)return E(p.n+': la rentabilidad no llega al mínimo. No se puede cotizar.');
-    out.push({id:p.id,cod:p.c,nombre:p.n,cant:q,precio:P,lista:l.modo==='r'?'':l.modo,neto:c.neto,iva:c.iva,ic:p.ic||0,t:{neto:c.tNeto,iva:c.tIva,ic:c.tIc,total:c.tot},h:p.h,hn:p.hn});
+    if(P<minimo(p))return E(p.n+': el precio mínimo es '+f0(minimo(p))+'. No se puede cotizar más barato.');
+    const c=calc(p,q,P);
+    out.push({id:p.id,cod:p.c,nombre:p.n,cant:q,precio:P,lista:l.modo==='p'?'':l.modo,neto:c.neto,iva:c.iva,ic:p.ic||0,t:{neto:c.tNeto,iva:c.tIva,ic:c.tIc,total:c.tot},h:p.h,hn:p.hn});
   }
   const n=(LS.get('pv_n_'+D.pref,0)||0)+1;
   const Q={numero:D.pref+'-'+String(n).padStart(4,'0'),fecha:today(),vendedor:D.vend,cliente:{cod:draft.cli.c,razon:draft.cli.r,cuit:draft.cli.d},entrega:draft.ent||'',pago:draft.pago||'',validez:num(draft.valid)||0,obs:draft.obs||'',lineas:out,total:out.reduce((a,l)=>a+l.t.total,0)};
